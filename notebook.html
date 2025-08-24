@@ -383,13 +383,29 @@ document.write(`
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#"><strong>Desarrollo</strong></a></li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#carga-y-exploracion-de-los-datos"><strong>Carga y exploración de los datos</strong></a><ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#no-se-usa-id-url-region-url-vin-image-url-description-county-lat-log-posting-date">No se usa id, url, region_url, VIN, image_url, description, county, lat, log, posting_date</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variables-descartadas"><strong>Variables descartadas</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-de-outliers-en-variables-numericas"><strong>Análisis de outliers en variables numéricas</strong></a></li>
 </ul>
 </li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#ingenieria-de-caracteristicas-highdemand">Ingeniería de características (HighDemand)</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gridsearchcv-con-validacion-cruzada">GridSearchCV con validación cruzada</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas">Evaluación con métricas y gráficas</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones">Conclusiones</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imputacion-de-datos-faltantes"><strong>Imputación de datos faltantes</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imputacion-de-datos-atipicos"><strong>Imputación de datos atípicos</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-posterior-al-tratamiento-de-outliers">Análisis posterior al tratamiento de outliers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#ingenieria-de-caracteristicas-highdemand"><strong>Ingeniería de características (HighDemand)</strong></a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gridsearchcv-con-validacion-cruzada"><strong>GridSearchCV con validación cruzada</strong></a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#regresion"><strong>Regresión</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ridge"><strong>Ridge</strong></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#lasso"><strong>Lasso</strong></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clasificacion"><strong>Clasificación</strong></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas"><strong>Evaluación con métricas y gráficas</strong></a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones"><strong>Conclusiones</strong></a></li>
 </ul>
 
             </nav>
@@ -411,6 +427,15 @@ document.write(`
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">kagglehub</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pandas.api.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_integer_dtype</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrdinalEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsClassifier</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mtick</span>
 </pre></div>
 </div>
 </div>
@@ -433,29 +458,38 @@ document.write(`
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="se">\\</span><span class="s2">vehicles.csv&quot;</span><span class="p">,</span> 
-                 <span class="n">low_memory</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> 
-                 <span class="n">usecols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;region&#39;</span><span class="p">,</span> <span class="s1">&#39;price&#39;</span><span class="p">,</span> <span class="s1">&#39;year&#39;</span><span class="p">,</span> <span class="s1">&#39;manufacturer&#39;</span><span class="p">,</span> <span class="s1">&#39;model&#39;</span><span class="p">,</span> 
+                  <span class="n">low_memory</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> 
+                  <span class="n">usecols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;region&#39;</span><span class="p">,</span> <span class="s1">&#39;price&#39;</span><span class="p">,</span> <span class="s1">&#39;year&#39;</span><span class="p">,</span> <span class="s1">&#39;manufacturer&#39;</span><span class="p">,</span> <span class="s1">&#39;model&#39;</span><span class="p">,</span> 
                           <span class="s1">&#39;condition&#39;</span><span class="p">,</span> <span class="s1">&#39;cylinders&#39;</span><span class="p">,</span> <span class="s1">&#39;fuel&#39;</span><span class="p">,</span> <span class="s1">&#39;odometer&#39;</span><span class="p">,</span> <span class="s1">&#39;title_status&#39;</span><span class="p">,</span>
                             <span class="s1">&#39;transmission&#39;</span><span class="p">,</span> <span class="s1">&#39;drive&#39;</span><span class="p">,</span> <span class="s1">&#39;size&#39;</span><span class="p">,</span> <span class="s1">&#39;type&#39;</span><span class="p">,</span> <span class="s1">&#39;paint_color&#39;</span><span class="p">,</span>
                             <span class="s1">&#39;state&#39;</span>
-                           <span class="p">]</span>
+                           <span class="p">],</span>
+                  <span class="n">dtype</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;condition&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span>
+                            <span class="s1">&#39;cylinders&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;fuel&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;title_status&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span>
+                            <span class="s1">&#39;transmission&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;drive&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;size&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span>
+                            <span class="s1">&#39;type&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span> <span class="s1">&#39;paint_color&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span><span class="p">,</span><span class="s1">&#39;state&#39;</span><span class="p">:</span> <span class="s1">&#39;category&#39;</span>
+                          <span class="p">}</span>
                 <span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
-<section id="no-se-usa-id-url-region-url-vin-image-url-description-county-lat-log-posting-date">
-<h2>No se usa id, url, region_url, VIN, image_url, description, county, lat, log, posting_date<a class="headerlink" href="#no-se-usa-id-url-region-url-vin-image-url-description-county-lat-log-posting-date" title="Link to this heading">#</a></h2>
+<section id="variables-descartadas">
+<h2><strong>Variables descartadas</strong><a class="headerlink" href="#variables-descartadas" title="Link to this heading">#</a></h2>
+<p>En el proceso de preparación de los datos, se decidió <strong>no utilizar</strong> las siguientes variables porque no aportan información útil para los modelos de predicción de precio y demanda, o bien introducen ruido innecesario:</p>
+<ul class="simple">
+<li><p><strong>id</strong>: identificador único de la base de datos; no contiene información relevante para el análisis.</p></li>
+<li><p><strong>url</strong>, <strong>region_url</strong>, <strong>image_url</strong>: enlaces de la página web que no aportan características del vehículo.</p></li>
+<li><p><strong>VIN</strong> (<em>Vehicle Identification Number</em>): número de identificación del vehículo; demasiado específico y no aporta al modelo predictivo.</p></li>
+<li><p><strong>description</strong>: texto libre con descripciones largas del auto; requeriría procesamiento de lenguaje natural, lo cual está fuera del alcance del proyecto.</p></li>
+<li><p><strong>county</strong>: columna sin utilidad, incluida por error según la página original; todos sus valores son nulos.</p></li>
+<li><p><strong>lat</strong> y <strong>long</strong>: coordenadas exactas de ubicación; se consideran metadatos sensibles que no deben ser usados.</p></li>
+<li><p><strong>posting_date</strong>: fecha de publicación del anuncio; no se construyen modelos temporales en este proyecto, por lo que no se considera necesaria.</p></li>
+</ul>
+<p>Con esta depuración, nos concentramos únicamente en las variables técnicas, operativas y de mercado que realmente pueden influir en la predicción de precios y demanda de vehículos usados.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;HighDemand&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">n</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -494,7 +528,6 @@ document.write(`
       <th>type</th>
       <th>paint_color</th>
       <th>state</th>
-      <th>HighDemand</th>
     </tr>
   </thead>
   <tbody>
@@ -516,7 +549,6 @@ document.write(`
       <td>NaN</td>
       <td>NaN</td>
       <td>az</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>1</th>
@@ -536,7 +568,6 @@ document.write(`
       <td>NaN</td>
       <td>NaN</td>
       <td>ar</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>2</th>
@@ -556,7 +587,6 @@ document.write(`
       <td>NaN</td>
       <td>NaN</td>
       <td>fl</td>
-      <td>1</td>
     </tr>
     <tr>
       <th>3</th>
@@ -576,7 +606,6 @@ document.write(`
       <td>NaN</td>
       <td>NaN</td>
       <td>ma</td>
-      <td>0</td>
     </tr>
     <tr>
       <th>4</th>
@@ -596,14 +625,550 @@ document.write(`
       <td>NaN</td>
       <td>NaN</td>
       <td>nc</td>
-      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="n">n</span> <span class="o">=</span> <span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>region</th>
+      <th>price</th>
+      <th>year</th>
+      <th>manufacturer</th>
+      <th>model</th>
+      <th>condition</th>
+      <th>cylinders</th>
+      <th>fuel</th>
+      <th>odometer</th>
+      <th>title_status</th>
+      <th>transmission</th>
+      <th>drive</th>
+      <th>size</th>
+      <th>type</th>
+      <th>paint_color</th>
+      <th>state</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>426875</th>
+      <td>wyoming</td>
+      <td>23590</td>
+      <td>2019.0</td>
+      <td>nissan</td>
+      <td>maxima s sedan 4d</td>
+      <td>good</td>
+      <td>6 cylinders</td>
+      <td>gas</td>
+      <td>32226.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>fwd</td>
+      <td>NaN</td>
+      <td>sedan</td>
+      <td>NaN</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426876</th>
+      <td>wyoming</td>
+      <td>30590</td>
+      <td>2020.0</td>
+      <td>volvo</td>
+      <td>s60 t5 momentum sedan 4d</td>
+      <td>good</td>
+      <td>NaN</td>
+      <td>gas</td>
+      <td>12029.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>fwd</td>
+      <td>NaN</td>
+      <td>sedan</td>
+      <td>red</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426877</th>
+      <td>wyoming</td>
+      <td>34990</td>
+      <td>2020.0</td>
+      <td>cadillac</td>
+      <td>xt4 sport suv 4d</td>
+      <td>good</td>
+      <td>NaN</td>
+      <td>diesel</td>
+      <td>4174.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>hatchback</td>
+      <td>white</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426878</th>
+      <td>wyoming</td>
+      <td>28990</td>
+      <td>2018.0</td>
+      <td>lexus</td>
+      <td>es 350 sedan 4d</td>
+      <td>good</td>
+      <td>6 cylinders</td>
+      <td>gas</td>
+      <td>30112.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>fwd</td>
+      <td>NaN</td>
+      <td>sedan</td>
+      <td>silver</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426879</th>
+      <td>wyoming</td>
+      <td>30590</td>
+      <td>2019.0</td>
+      <td>bmw</td>
+      <td>4 series 430i gran coupe</td>
+      <td>good</td>
+      <td>NaN</td>
+      <td>gas</td>
+      <td>22716.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>rwd</td>
+      <td>NaN</td>
+      <td>coupe</td>
+      <td>NaN</td>
+      <td>wy</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">memory_usage</span><span class="o">=</span><span class="s1">&#39;deep&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;class &#39;pandas.core.frame.DataFrame&#39;&gt;
+RangeIndex: 426880 entries, 0 to 426879
+Data columns (total 16 columns):
+ #   Column        Non-Null Count   Dtype   
+---  ------        --------------   -----   
+ 0   region        426880 non-null  object  
+ 1   price         426880 non-null  int64   
+ 2   year          425675 non-null  float64 
+ 3   manufacturer  409234 non-null  category
+ 4   model         421603 non-null  object  
+ 5   condition     252776 non-null  category
+ 6   cylinders     249202 non-null  category
+ 7   fuel          423867 non-null  category
+ 8   odometer      422480 non-null  float64 
+ 9   title_status  418638 non-null  category
+ 10  transmission  424324 non-null  category
+ 11  drive         296313 non-null  category
+ 12  size          120519 non-null  category
+ 13  type          334022 non-null  category
+ 14  paint_color   296677 non-null  category
+ 15  state         426880 non-null  category
+dtypes: category(11), float64(2), int64(1), object(2)
+memory usage: 70.0 MB
+</pre></div>
+</div>
+</div>
+</div>
+<p>El conjunto de datos final contiene <strong>426,880 registros</strong> y <strong>16 variables</strong>, de las cuales la mayoría son categóricas (<strong>11 columnas</strong>), junto con dos variables numéricas continuas (<code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">odometer</span></code>), una variable numérica entera (<code class="docutils literal notranslate"><span class="pre">price</span></code>) y dos variables de tipo objeto (<code class="docutils literal notranslate"><span class="pre">region</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code>). Tras la conversión de variables a <code class="docutils literal notranslate"><span class="pre">category</span></code>, el uso de memoria se redujo significativamente a <strong>70 MB</strong>, lo que facilita el procesamiento y análisis de la información.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">,</span> <span class="s1">&#39;year&#39;</span><span class="p">,</span> <span class="s1">&#39;odometer&#39;</span><span class="p">]:</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;lightgreen&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Boxplot de </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="n">col</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/4eadbd003baaa2b5e37ccaae85c8d4bf01086a1b02991a34db35ee40a03800a1.png" src="_images/4eadbd003baaa2b5e37ccaae85c8d4bf01086a1b02991a34db35ee40a03800a1.png" />
+<img alt="_images/e5ae595e6a174813f6d8277d7cd61eb12feedf34ad0d90d6a366c8756dc562de.png" src="_images/e5ae595e6a174813f6d8277d7cd61eb12feedf34ad0d90d6a366c8756dc562de.png" />
+<img alt="_images/1dd44b86bd96600c535f98089aad0ca1cc9b223db0cd37577f96434b7e4859bf.png" src="_images/1dd44b86bd96600c535f98089aad0ca1cc9b223db0cd37577f96434b7e4859bf.png" />
+</div>
+</div>
+<section id="analisis-de-outliers-en-variables-numericas">
+<h3><strong>Análisis de outliers en variables numéricas</strong><a class="headerlink" href="#analisis-de-outliers-en-variables-numericas" title="Link to this heading">#</a></h3>
+<p>Los boxplots de <strong>price</strong>, <strong>year</strong> y <strong>odometer</strong> muestran la presencia de valores extremos que distorsionan la escala y dificultan el análisis:</p>
+<ul class="simple">
+<li><p><strong>Price</strong>: se observan precios irreales que alcanzan miles de millones, cuando la mayoría de autos usados se concentra entre 5,000 y 30,000 USD.</p></li>
+<li><p><strong>Year</strong>: existen registros de autos muy antiguos (inicios del 1900), aunque la mayoría corresponde a vehículos entre 1995 y 2020.</p></li>
+<li><p><strong>Odometer</strong>: aparecen valores extremadamente altos (millones de km), cuando lo normal es estar por debajo de 300,000 km.</p></li>
+</ul>
+<p>Estos resultados sugieren la necesidad de <strong>filtrar valores atípicos</strong> para mantener solo rangos plausibles en el análisis y modelado posterior.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">missing_counts</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">missing_counts</span> <span class="o">=</span> <span class="n">missing_counts</span><span class="p">[</span><span class="n">missing_counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">missing_pct</span> <span class="o">=</span> <span class="p">(</span><span class="n">missing_counts</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+
+<span class="n">miss_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">&#39;column&#39;</span><span class="p">:</span> <span class="n">missing_counts</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+    <span class="s1">&#39;count&#39;</span><span class="p">:</span> <span class="n">missing_counts</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+    <span class="s1">&#39;pct&#39;</span><span class="p">:</span> <span class="n">missing_pct</span><span class="o">.</span><span class="n">values</span>
+<span class="p">})</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s1">&#39;column&#39;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s1">&#39;count&#39;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">miss_df</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s1">&#39;column&#39;</span><span class="p">,</span> <span class="n">dodge</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">palette</span><span class="o">=</span><span class="s1">&#39;viridis&#39;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mtick</span><span class="o">.</span><span class="n">FuncFormatter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">pos</span><span class="p">:</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">patch</span><span class="p">,</span> <span class="n">pct</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">patches</span><span class="p">,</span> <span class="n">miss_df</span><span class="p">[</span><span class="s1">&#39;pct&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_x</span><span class="p">()</span> <span class="o">+</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_width</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">get_height</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="se">\n</span><span class="s2">(</span><span class="si">{</span><span class="n">pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%)&quot;</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">&#39;center&#39;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s1">&#39;bottom&#39;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Valores faltantes por columna&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Número de valores faltantes&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Columnas&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">&#39;right&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/363ecb5472faec3ffd02e2f62f4fa56528e8b0b35a119360f0429da668c336e8.png" src="_images/363ecb5472faec3ffd02e2f62f4fa56528e8b0b35a119360f0429da668c336e8.png" />
+</div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table" id="missing-table">
+<caption><span class="caption-number">Table 1 </span><span class="caption-text">Variables con valores faltantes y decisión de imputación</span><a class="headerlink" href="#missing-table" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"></th>
+<th class="head"><p>Decisión de imputación</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>71.77%</p></td>
+<td><p>Eliminar columna (más del 40% de faltantes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>cylinders</p></td>
+<td><p>41.62%</p></td>
+<td><p>Eliminar columna (más del 40% de faltantes)</p></td>
+</tr>
+<tr class="row-even"><td><p>condition</p></td>
+<td><p>40.79%</p></td>
+<td><p>Eliminar columna (más del 40% de faltantes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>drive</p></td>
+<td><p>30.59%</p></td>
+<td><p>Imputar con k-NN (20–40% de faltantes)</p></td>
+</tr>
+<tr class="row-even"><td><p>paint_color</p></td>
+<td><p>30.50%</p></td>
+<td><p>Imputar con k-NN (20–40% de faltantes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>type</p></td>
+<td><p>21.75%</p></td>
+<td><p>Imputar con k-NN (20–40% de faltantes)</p></td>
+</tr>
+<tr class="row-even"><td><p>manufacturer</p></td>
+<td><p>4.13%</p></td>
+<td><p>Imputación simple (categoría más frecuente)</p></td>
+</tr>
+<tr class="row-odd"><td><p>title_status</p></td>
+<td><p>1.93%</p></td>
+<td><p>Imputación simple (categoría más frecuente)</p></td>
+</tr>
+<tr class="row-even"><td><p>model</p></td>
+<td><p>1.24%</p></td>
+<td><p>Imputación simple (categoría más frecuente)</p></td>
+</tr>
+<tr class="row-odd"><td><p>odometer</p></td>
+<td><p>1.03%</p></td>
+<td><p>Imputación simple (mediana)</p></td>
+</tr>
+<tr class="row-even"><td><p>fuel</p></td>
+<td><p>0.71%</p></td>
+<td><p>Imputación simple (categoría más frecuente)</p></td>
+</tr>
+<tr class="row-odd"><td><p>transmission</p></td>
+<td><p>0.60%</p></td>
+<td><p>Imputación simple (categoría más frecuente)</p></td>
+</tr>
+<tr class="row-even"><td><p>year</p></td>
+<td><p>0.28%</p></td>
+<td><p>Imputación simple (mediana)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="imputacion-de-datos-faltantes">
+<h2><strong>Imputación de datos faltantes</strong><a class="headerlink" href="#imputacion-de-datos-faltantes" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1) Eliminar columnas con demasiados NA</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;size&#39;</span><span class="p">,</span> <span class="s1">&#39;cylinders&#39;</span><span class="p">,</span> <span class="s1">&#39;condition&#39;</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 2) Imputación simple</span>
+<span class="c1"># Numéricas</span>
+<span class="n">df</span><span class="p">[</span><span class="s1">&#39;year&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;year&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;year&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+<span class="n">df</span><span class="p">[</span><span class="s1">&#39;odometer&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;odometer&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;odometer&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+
+<span class="c1"># categóricas</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">,</span> <span class="s1">&#39;title_status&#39;</span><span class="p">,</span> <span class="s1">&#39;model&#39;</span><span class="p">,</span> <span class="s1">&#39;fuel&#39;</span><span class="p">,</span> <span class="s1">&#39;transmission&#39;</span><span class="p">]:</span>
+    <span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">imputar_knn_categoricas_paralelo</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">,</span>
+    <span class="n">objetivos</span><span class="p">,</span>
+    <span class="n">predictores</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">n_jobs</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>                 
+    <span class="n">block_size</span><span class="o">=</span><span class="mi">100000</span>         
+<span class="p">):</span>
+    <span class="k">if</span> <span class="n">predictores</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">candidatos</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="s1">&#39;year&#39;</span><span class="p">,</span><span class="s1">&#39;odometer&#39;</span><span class="p">,</span><span class="s1">&#39;price&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;manufacturer&#39;</span><span class="p">,</span><span class="s1">&#39;fuel&#39;</span><span class="p">,</span><span class="s1">&#39;transmission&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;title_status&#39;</span><span class="p">,</span><span class="s1">&#39;model&#39;</span><span class="p">,</span><span class="s1">&#39;region&#39;</span><span class="p">,</span><span class="s1">&#39;state&#39;</span>
+        <span class="p">]</span>
+        <span class="n">predictores</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">candidatos</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
+
+    <span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">predictores</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="c1"># separar tipos</span>
+    <span class="n">num_pred</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">predictores</span> <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="p">)[:</span><span class="mi">5</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">&#39;int64&#39;</span><span class="p">,</span><span class="s1">&#39;float&#39;</span><span class="p">,</span><span class="s1">&#39;Int16&#39;</span><span class="p">,</span><span class="s1">&#39;Float&#39;</span><span class="p">)]</span>
+    <span class="n">cat_pred</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">predictores</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">num_pred</span><span class="p">]</span>
+
+    <span class="c1"># imputaciones de seguridad en predictores</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">num_pred</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cat_pred</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="c1"># codifica categóricas y escala numéricas</span>
+    <span class="k">if</span> <span class="n">cat_pred</span><span class="p">:</span>
+        <span class="n">enc</span> <span class="o">=</span> <span class="n">OrdinalEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s1">&#39;use_encoded_value&#39;</span><span class="p">,</span> <span class="n">unknown_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">X_cat</span> <span class="o">=</span> <span class="n">enc</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">cat_pred</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">X_cat</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">num_pred</span><span class="p">:</span>
+        <span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span>
+        <span class="n">X_num</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">num_pred</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">X_num</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">X_num</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">X_cat</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">X_enc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">X_num</span><span class="p">,</span> <span class="n">X_cat</span><span class="p">])</span>
+    <span class="k">elif</span> <span class="n">X_num</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">X_enc</span> <span class="o">=</span> <span class="n">X_num</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">X_enc</span> <span class="o">=</span> <span class="n">X_cat</span>
+
+    <span class="k">for</span> <span class="n">ycol</span> <span class="ow">in</span> <span class="n">objetivos</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">ycol</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">df</span><span class="p">[</span><span class="n">ycol</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">&#39;category&#39;</span><span class="p">:</span>
+            <span class="n">df</span><span class="p">[</span><span class="n">ycol</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">ycol</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;category&#39;</span><span class="p">)</span>
+
+        <span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">ycol</span><span class="p">]</span>
+        <span class="n">mask_train</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+        <span class="n">mask_pred</span>  <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">mask_pred</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">mask_train</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">knn</span> <span class="o">=</span> <span class="n">KNeighborsClassifier</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="n">n_neighbors</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s1">&#39;distance&#39;</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="n">n_jobs</span><span class="p">)</span>
+        <span class="n">knn</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_enc</span><span class="p">[</span><span class="n">mask_train</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">mask_train</span><span class="p">])</span>
+
+        <span class="n">idx_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask_pred</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="c1"># predicción por bloques</span>
+        <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">idx_pred</span><span class="p">),</span> <span class="n">block_size</span><span class="p">):</span>
+            <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">block_size</span>
+            <span class="n">idx_blk</span> <span class="o">=</span> <span class="n">idx_pred</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span>
+            <span class="n">y_hat</span> <span class="o">=</span> <span class="n">knn</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_enc</span><span class="p">[</span><span class="n">idx_blk</span><span class="p">])</span>
+            <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">idx_blk</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">get_loc</span><span class="p">(</span><span class="n">ycol</span><span class="p">)]</span> <span class="o">=</span> <span class="n">y_hat</span>
+
+    <span class="k">return</span> <span class="n">df</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span> <span class="o">=</span> <span class="n">imputar_knn_categoricas_paralelo</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">objetivos</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;drive&#39;</span><span class="p">,</span><span class="s1">&#39;paint_color&#39;</span><span class="p">,</span><span class="s1">&#39;type&#39;</span><span class="p">],</span> <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>region</th>
+      <th>price</th>
+      <th>year</th>
+      <th>manufacturer</th>
+      <th>model</th>
+      <th>fuel</th>
+      <th>odometer</th>
+      <th>title_status</th>
+      <th>transmission</th>
+      <th>drive</th>
+      <th>type</th>
+      <th>paint_color</th>
+      <th>state</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>prescott</td>
+      <td>6000</td>
+      <td>2013.0</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>pickup</td>
+      <td>white</td>
+      <td>az</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>fayetteville</td>
+      <td>11900</td>
+      <td>2013.0</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>truck</td>
+      <td>white</td>
+      <td>ar</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>florida keys</td>
+      <td>21000</td>
+      <td>2013.0</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>pickup</td>
+      <td>brown</td>
+      <td>fl</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>worcester / central MA</td>
+      <td>1500</td>
+      <td>2013.0</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>other</td>
+      <td>black</td>
+      <td>ma</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>greensboro</td>
+      <td>4900</td>
+      <td>2013.0</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>pickup</td>
+      <td>custom</td>
+      <td>nc</td>
     </tr>
     <tr>
       <th>...</th>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
-      <td>...</td>
       <td>...</td>
       <td>...</td>
       <td>...</td>
@@ -625,18 +1190,14 @@ document.write(`
       <td>2019.0</td>
       <td>nissan</td>
       <td>maxima s sedan 4d</td>
-      <td>good</td>
-      <td>6 cylinders</td>
       <td>gas</td>
       <td>32226.0</td>
       <td>clean</td>
       <td>other</td>
       <td>fwd</td>
-      <td>NaN</td>
       <td>sedan</td>
-      <td>NaN</td>
+      <td>blue</td>
       <td>wy</td>
-      <td>1</td>
     </tr>
     <tr>
       <th>426876</th>
@@ -645,18 +1206,14 @@ document.write(`
       <td>2020.0</td>
       <td>volvo</td>
       <td>s60 t5 momentum sedan 4d</td>
-      <td>good</td>
-      <td>NaN</td>
       <td>gas</td>
       <td>12029.0</td>
       <td>clean</td>
       <td>other</td>
       <td>fwd</td>
-      <td>NaN</td>
       <td>sedan</td>
       <td>red</td>
       <td>wy</td>
-      <td>1</td>
     </tr>
     <tr>
       <th>426877</th>
@@ -665,18 +1222,14 @@ document.write(`
       <td>2020.0</td>
       <td>cadillac</td>
       <td>xt4 sport suv 4d</td>
-      <td>good</td>
-      <td>NaN</td>
       <td>diesel</td>
       <td>4174.0</td>
       <td>clean</td>
       <td>other</td>
-      <td>NaN</td>
-      <td>NaN</td>
+      <td>4wd</td>
       <td>hatchback</td>
       <td>white</td>
       <td>wy</td>
-      <td>1</td>
     </tr>
     <tr>
       <th>426878</th>
@@ -685,18 +1238,14 @@ document.write(`
       <td>2018.0</td>
       <td>lexus</td>
       <td>es 350 sedan 4d</td>
-      <td>good</td>
-      <td>6 cylinders</td>
       <td>gas</td>
       <td>30112.0</td>
       <td>clean</td>
       <td>other</td>
       <td>fwd</td>
-      <td>NaN</td>
       <td>sedan</td>
       <td>silver</td>
       <td>wy</td>
-      <td>1</td>
     </tr>
     <tr>
       <th>426879</th>
@@ -705,111 +1254,529 @@ document.write(`
       <td>2019.0</td>
       <td>bmw</td>
       <td>4 series 430i gran coupe</td>
-      <td>good</td>
-      <td>NaN</td>
       <td>gas</td>
       <td>22716.0</td>
       <td>clean</td>
       <td>other</td>
       <td>rwd</td>
-      <td>NaN</td>
       <td>coupe</td>
-      <td>NaN</td>
+      <td>white</td>
       <td>wy</td>
-      <td>1</td>
     </tr>
   </tbody>
 </table>
-<p>426880 rows × 17 columns</p>
+<p>426880 rows × 13 columns</p>
+</div></div></div>
+</div>
+</section>
+<section id="imputacion-de-datos-atipicos">
+<h2><strong>Imputación de datos atípicos</strong><a class="headerlink" href="#imputacion-de-datos-atipicos" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tratar_outliers_autos</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">columnas</span><span class="o">=</span><span class="p">(</span><span class="s1">&#39;price&#39;</span><span class="p">,</span><span class="s1">&#39;year&#39;</span><span class="p">,</span><span class="s1">&#39;odometer&#39;</span><span class="p">),</span> <span class="n">force_int_cols</span><span class="o">=</span><span class="p">(</span><span class="s1">&#39;year&#39;</span><span class="p">,),</span> <span class="n">pct_umbral</span><span class="o">=</span><span class="mi">15</span><span class="p">):</span>
+    <span class="n">df_limpio</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">log_transformadas</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">columnas</span><span class="p">:</span>
+        <span class="n">serie</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">serie</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">Q1</span><span class="p">,</span> <span class="n">Q3</span> <span class="o">=</span> <span class="n">serie</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.25</span><span class="p">),</span> <span class="n">serie</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.75</span><span class="p">)</span>
+        <span class="n">IQR</span> <span class="o">=</span> <span class="n">Q3</span> <span class="o">-</span> <span class="n">Q1</span>
+        <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">Q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">IQR</span><span class="p">,</span> <span class="n">Q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">IQR</span>
+
+        <span class="n">mask_out</span> <span class="o">=</span> <span class="p">(</span><span class="n">serie</span> <span class="o">&lt;</span> <span class="n">lower</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">serie</span> <span class="o">&gt;</span> <span class="n">upper</span><span class="p">)</span>
+        <span class="n">porcentaje</span> <span class="o">=</span> <span class="n">mask_out</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Columna: </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Outliers detectados: </span><span class="si">{</span><span class="n">mask_out</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">porcentaje</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%)&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Caso A: winsorización si pocos outliers</span>
+        <span class="k">if</span> <span class="n">porcentaje</span> <span class="o">&lt;</span> <span class="n">pct_umbral</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">is_integer_dtype</span><span class="p">(</span><span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">col</span> <span class="ow">in</span> <span class="n">force_int_cols</span><span class="p">):</span>
+                <span class="n">low_i</span><span class="p">,</span> <span class="n">up_i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">lower</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">upper</span><span class="p">)</span>
+                <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="n">low_i</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="n">up_i</span><span class="p">)</span>
+                <span class="c1"># conservar entero original si aplica</span>
+                <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;Int16&#39;</span><span class="p">:</span>
+                    <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;Int16&#39;</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;int64&#39;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="n">upper</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Acción: Winsorización aplicada.&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Caso B: muchos outliers</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">force_int_cols</span><span class="p">:</span>
+                <span class="n">low_i</span><span class="p">,</span> <span class="n">up_i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">lower</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">upper</span><span class="p">)</span>
+                <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="n">low_i</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="n">up_i</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="o">==</span> <span class="s1">&#39;Int16&#39;</span><span class="p">:</span>
+                    <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;Int16&#39;</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;int64&#39;</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Acción: Winsorización aplicada (forzada por tipo entero).&quot;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+                    <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;float64&#39;</span><span class="p">))</span>
+                    <span class="n">log_transformadas</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">col</span><span class="p">)</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Acción: Transformación logarítmica aplicada.&quot;</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_limpio</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="n">upper</span><span class="p">)</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Acción: Winsorización aplicada (valores negativos impiden log).&quot;</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">log_transformadas</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Columnas transformadas con logaritmo:&quot;</span><span class="p">,</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">log_transformadas</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">df_limpio</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Esta función tratar_outliers aplica un tratamiento adaptativo a los valores atípicos (outliers) de las columnas numéricas especificadas de un DataFrame. Para cada columna, calcula el rango intercuartílico (IQR) y define límites inferior y superior para detectar valores extremos. Si el porcentaje de outliers es menor al 5 %, elimina directamente las filas que los contienen; si está entre 5 % y 15 %, aplica winsorización (reemplazo de valores extremos por los límites calculados); y si supera el 15 % y todos los valores son positivos, utiliza una transformación logarítmica para reducir la asimetría. En caso de que existan valores cero o negativos en este último escenario, deja la columna sin procesar y advierte que requiere tratamiento manual. Devuelve una copia del DataFrame con los cambios aplicados y reporta las acciones realizadas en consola.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span> <span class="o">=</span> <span class="n">tratar_outliers_autos</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Columna: price
+Outliers detectados: 8,177 (1.92%)
+Acción: Winsorización aplicada.
+--------------------------------------------------
+Columna: year
+Outliers detectados: 15,896 (3.72%)
+Acción: Winsorización aplicada.
+--------------------------------------------------
+Columna: odometer
+Outliers detectados: 4,481 (1.05%)
+Acción: Winsorización aplicada.
+--------------------------------------------------
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">,</span> <span class="s1">&#39;year&#39;</span><span class="p">,</span> <span class="s1">&#39;odometer&#39;</span><span class="p">]:</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;lightgreen&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Boxplot de </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="n">col</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/7f5970ddf44331c89208b70921e4c878fe521c631b8e8e4b05217d3a8161eec6.png" src="_images/7f5970ddf44331c89208b70921e4c878fe521c631b8e8e4b05217d3a8161eec6.png" />
+<img alt="_images/4f344f909625817164308abba6dc7c76c6425875242e1bcde437ae9c6e79666a.png" src="_images/4f344f909625817164308abba6dc7c76c6425875242e1bcde437ae9c6e79666a.png" />
+<img alt="_images/1e9eadadcde0da10f26fd54da994db837f27babce9f0a915b5fab22f74bc5f0e.png" src="_images/1e9eadadcde0da10f26fd54da994db837f27babce9f0a915b5fab22f74bc5f0e.png" />
+</div>
+</div>
+<section id="analisis-posterior-al-tratamiento-de-outliers">
+<h3>Análisis posterior al tratamiento de outliers<a class="headerlink" href="#analisis-posterior-al-tratamiento-de-outliers" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">price</span></code>: distribución acotada a valores plausibles de mercado (~5,000–30,000 USD). Se eliminó la influencia de valores extremos; quedan pocos casos altos (~60,000 USD).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">year</span></code>: concentración entre 2005 y 2020, con mediana alrededor de 2013–2015. Los años fuera de ese rango ya no condicionan la escala.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">odometer</span></code>: rango operativo entre 0 y 250,000 km; mediana cercana a 90,000 km. Persisten algunos valores altos, pero dentro de límites razonables.</p></li>
+</ul>
+<p><strong>Conclusión:</strong> las tres variables quedan en rangos consistentes con el dominio del problema, mejorando la estabilidad de las métricas y la calidad del modelado.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">,</span> <span class="s1">&#39;year&#39;</span><span class="p">,</span> <span class="s1">&#39;odometer&#39;</span><span class="p">]:</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">4</span><span class="p">))</span>
+    <span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Histograma de </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="n">col</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Frecuencia&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8b970e69d65b5f196a1fe2e25131568cd45e949931d995b10192172f5851d26a.png" src="_images/8b970e69d65b5f196a1fe2e25131568cd45e949931d995b10192172f5851d26a.png" />
+<img alt="_images/600bdc54e176823dc94b3977a7eabbc34685af60fbaf6c38ea3359c8330b2c1b.png" src="_images/600bdc54e176823dc94b3977a7eabbc34685af60fbaf6c38ea3359c8330b2c1b.png" />
+<img alt="_images/4af366f64645775222f4e8d20ee245bc25653a9f9e6e992bdd67a8413c43da16.png" src="_images/4af366f64645775222f4e8d20ee245bc25653a9f9e6e992bdd67a8413c43da16.png" />
+</div>
+</div>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">price</span></code></strong>: la mayoría de autos se concentran en precios bajos, con un pico fuerte en el rango 0–2,000 USD. Entre 5,000 y 30,000 USD la distribución es más estable, con caída progresiva hacia valores altos.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">year</span></code></strong>: predominan autos recientes, sobre todo entre 2005 y 2020, con mayor frecuencia en 2015–2018. Los vehículos antiguos son pocos en comparación.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">odometer</span></code></strong>: la mayoría tiene menos de 150,000 km, con picos en autos casi nuevos (0–20,000 km). La frecuencia disminuye gradualmente hasta los 250,000 km.</p></li>
+</ul>
+<p>En conjunto, las variables presentan sesgos hacia valores bajos y reflejan un mercado dominado por autos modernos con kilometrajes moderados.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Top 10 de &#39;state&#39; sin mostrar categorías vacías en el eje X</span>
+<span class="n">top_states</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;state&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="n">top_states</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;state&#39;</span><span class="p">,</span> <span class="s1">&#39;count&#39;</span><span class="p">]</span>
+<span class="n">top_states</span><span class="p">[</span><span class="s1">&#39;state&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">top_states</span><span class="p">[</span><span class="s1">&#39;state&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>  <span class="c1"># romper el dtype &#39;category&#39; con todas las categorías</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">top_states</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s1">&#39;state&#39;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s1">&#39;count&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Top 10 estados con más registros&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;state&quot;</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Frecuencia&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">&#39;right&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/848084406b0cdc13556cd8843be2a1c3182406965191e1539f583c1654c0a323.png" src="_images/848084406b0cdc13556cd8843be2a1c3182406965191e1539f583c1654c0a323.png" />
+</div>
+</div>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">state</span></code></strong> muestra que el mayor volumen de registros proviene de <strong>California (<code class="docutils literal notranslate"><span class="pre">ca</span></code>)</strong>, superando ampliamente al resto.</p></li>
+<li><p>Le siguen <strong>Florida (<code class="docutils literal notranslate"><span class="pre">fl</span></code>)</strong> y <strong>Texas (<code class="docutils literal notranslate"><span class="pre">tx</span></code>)</strong>, también con una participación alta en la base de datos.</p></li>
+<li><p>Otros estados como <strong>New York (<code class="docutils literal notranslate"><span class="pre">ny</span></code>)</strong>, <strong>Ohio (<code class="docutils literal notranslate"><span class="pre">oh</span></code>)</strong>, <strong>Oregon (<code class="docutils literal notranslate"><span class="pre">or</span></code>)</strong> y <strong>Michigan (<code class="docutils literal notranslate"><span class="pre">mi</span></code>)</strong> tienen frecuencias relevantes pero menores.</p></li>
+<li><p>El resto de estados dentro del Top 10 (North Carolina, Washington y Pennsylvania) presentan cantidades similares entre sí.</p></li>
+</ul>
+<p>En conjunto, los registros están fuertemente concentrados en unos pocos estados, lo que indica un posible sesgo geográfico en la información.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">top_man</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="n">top_man</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">,</span><span class="s1">&#39;count&#39;</span><span class="p">]</span>
+<span class="n">top_man</span><span class="p">[</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">top_man</span><span class="p">[</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">top_man</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s1">&#39;manufacturer&#39;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s1">&#39;count&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Top 10 manufacturer con más registros&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;manufacturer&quot;</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Frecuencia&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">&#39;right&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/2d8f8de0a034793545676ce6b0e3e91459565b180571b336d3c666d10d948951.png" src="_images/2d8f8de0a034793545676ce6b0e3e91459565b180571b336d3c666d10d948951.png" />
+</div>
+</div>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">manufacturer</span></code></strong> evidencia una fuerte concentración en pocas marcas.</p></li>
+<li><p><strong>Ford</strong> lidera con amplia diferencia, seguido por <strong>Chevrolet</strong> y <strong>Toyota</strong>.</p></li>
+<li><p>Marcas como <strong>Honda</strong>, <strong>Nissan</strong> y <strong>Jeep</strong> aparecen en un segundo grupo con volúmenes moderados.</p></li>
+<li><p>En el extremo inferior del top, fabricantes como <strong>GMC</strong>, <strong>BMW</strong> y <strong>Dodge</strong> muestran menor participación.</p></li>
+</ul>
+<p>En general, la base está dominada por las marcas estadounidenses tradicionales, reflejando un mercado con fuerte presencia local.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">year_price</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">&#39;year&#39;</span><span class="p">)[</span><span class="s1">&#39;price&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">year_price</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s1">&#39;year&#39;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s1">&#39;price&#39;</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s1">&#39;o&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Precio promedio por año del vehículo&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;year&quot;</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Precio promedio&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/afb783e29a47739c8023805102a23a46e02354c1cc7c4188faf297b17e7de77b.png" src="_images/afb783e29a47739c8023805102a23a46e02354c1cc7c4188faf297b17e7de77b.png" />
+</div>
+</div>
+<ul class="simple">
+<li><p>El precio promedio se mantiene bajo y relativamente estable entre 1995 y 2005, alrededor de 7,000–9,000 USD.</p></li>
+<li><p>A partir de 2010 se observa una <strong>tendencia creciente sostenida</strong>, llegando a superar los 30,000 USD en modelos 2020.</p></li>
+<li><p>La caída abrupta en 2021–2022 refleja registros atípicos o vehículos muy recientes aún sin consolidar precio.</p></li>
+</ul>
+<p>En general, los precios promedio están fuertemente correlacionados con la antigüedad: los autos más nuevos son considerablemente más costosos.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>region</th>
+      <th>price</th>
+      <th>year</th>
+      <th>manufacturer</th>
+      <th>model</th>
+      <th>fuel</th>
+      <th>odometer</th>
+      <th>title_status</th>
+      <th>transmission</th>
+      <th>drive</th>
+      <th>type</th>
+      <th>paint_color</th>
+      <th>state</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>prescott</td>
+      <td>6000</td>
+      <td>2013</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>pickup</td>
+      <td>white</td>
+      <td>az</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>fayetteville</td>
+      <td>11900</td>
+      <td>2013</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>truck</td>
+      <td>white</td>
+      <td>ar</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>florida keys</td>
+      <td>21000</td>
+      <td>2013</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>pickup</td>
+      <td>brown</td>
+      <td>fl</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>worcester / central MA</td>
+      <td>1500</td>
+      <td>2013</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>other</td>
+      <td>black</td>
+      <td>ma</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>greensboro</td>
+      <td>4900</td>
+      <td>2013</td>
+      <td>ford</td>
+      <td>f-150</td>
+      <td>gas</td>
+      <td>85548.0</td>
+      <td>clean</td>
+      <td>automatic</td>
+      <td>4wd</td>
+      <td>pickup</td>
+      <td>custom</td>
+      <td>nc</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>426875</th>
+      <td>wyoming</td>
+      <td>23590</td>
+      <td>2019</td>
+      <td>nissan</td>
+      <td>maxima s sedan 4d</td>
+      <td>gas</td>
+      <td>32226.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>fwd</td>
+      <td>sedan</td>
+      <td>blue</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426876</th>
+      <td>wyoming</td>
+      <td>30590</td>
+      <td>2020</td>
+      <td>volvo</td>
+      <td>s60 t5 momentum sedan 4d</td>
+      <td>gas</td>
+      <td>12029.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>fwd</td>
+      <td>sedan</td>
+      <td>red</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426877</th>
+      <td>wyoming</td>
+      <td>34990</td>
+      <td>2020</td>
+      <td>cadillac</td>
+      <td>xt4 sport suv 4d</td>
+      <td>diesel</td>
+      <td>4174.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>4wd</td>
+      <td>hatchback</td>
+      <td>white</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426878</th>
+      <td>wyoming</td>
+      <td>28990</td>
+      <td>2018</td>
+      <td>lexus</td>
+      <td>es 350 sedan 4d</td>
+      <td>gas</td>
+      <td>30112.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>fwd</td>
+      <td>sedan</td>
+      <td>silver</td>
+      <td>wy</td>
+    </tr>
+    <tr>
+      <th>426879</th>
+      <td>wyoming</td>
+      <td>30590</td>
+      <td>2019</td>
+      <td>bmw</td>
+      <td>4 series 430i gran coupe</td>
+      <td>gas</td>
+      <td>22716.0</td>
+      <td>clean</td>
+      <td>other</td>
+      <td>rwd</td>
+      <td>coupe</td>
+      <td>white</td>
+      <td>wy</td>
+    </tr>
+  </tbody>
+</table>
+<p>426880 rows × 13 columns</p>
 </div></div></div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;number&#39;</span><span class="p">])</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;class &#39;pandas.core.frame.DataFrame&#39;&gt;
-RangeIndex: 426880 entries, 0 to 426879
-Data columns (total 17 columns):
- #   Column        Non-Null Count   Dtype  
----  ------        --------------   -----  
- 0   region        426880 non-null  object 
- 1   price         426880 non-null  int64  
- 2   year          425675 non-null  float64
- 3   manufacturer  409234 non-null  object 
- 4   model         421603 non-null  object 
- 5   condition     252776 non-null  object 
- 6   cylinders     249202 non-null  object 
- 7   fuel          423867 non-null  object 
- 8   odometer      422480 non-null  float64
- 9   title_status  418638 non-null  object 
- 10  transmission  424324 non-null  object 
- 11  drive         296313 non-null  object 
- 12  size          120519 non-null  object 
- 13  type          334022 non-null  object 
- 14  paint_color   296677 non-null  object 
- 15  state         426880 non-null  object 
- 16  HighDemand    426880 non-null  int64  
-dtypes: float64(2), int64(2), object(13)
-memory usage: 55.4+ MB
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>region: 404
+manufacturer: 42
+model: 29667
+fuel: 5
+title_status: 6
+transmission: 3
+drive: 3
+type: 13
+paint_color: 12
+state: 51
 </pre></div>
 </div>
 </div>
 </div>
+<p>Las variables <strong><code class="docutils literal notranslate"><span class="pre">region</span></code></strong> y <strong><code class="docutils literal notranslate"><span class="pre">model</span></code></strong> fueron eliminadas antes de crear variables dummies:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">region</span></code></strong>: contenía más de 400 categorías y es redundante con <strong><code class="docutils literal notranslate"><span class="pre">state</span></code></strong>, que ya resume la localización geográfica con solo 51 niveles. Mantener ambas hubiera generado colinealidad y un número excesivo de columnas dummy sin aportar nueva información relevante.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">model</span></code></strong>: incluía casi 30,000 categorías distintas, lo que hacía inviable su codificación mediante one-hot encoding. Incluirla directamente habría producido una matriz dispersa y muy costosa en memoria y cómputo, sin garantizar un beneficio proporcional en el desempeño de los modelos.</p></li>
+</ul>
+<p>Con esta decisión se logra <strong>reducir la dimensionalidad</strong>, evitar la explosión de dummies y garantizar un procesamiento más eficiente y estable en la etapa de modelado.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;object&#39;</span><span class="p">])</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;col: </span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s1"> uniques: &#39;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">())</span>
-</pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>col: region uniques: 
-404
-col: manufacturer uniques: 
-42
-col: model uniques: 
-29667
-col: condition uniques: 
-6
-col: cylinders uniques: 
-8
-col: fuel uniques: 
-5
-col: title_status uniques: 
-6
-col: transmission uniques: 
-3
-col: drive uniques: 
-3
-col: size uniques: 
-4
-col: type uniques: 
-13
-col: paint_color uniques: 
-12
-col: state uniques: 
-51
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;region&#39;</span><span class="p">,</span><span class="s1">&#39;model&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
 </div>
+</section>
 </section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="ingenieria-de-caracteristicas-highdemand">
-<h1>Ingeniería de características (HighDemand)<a class="headerlink" href="#ingenieria-de-caracteristicas-highdemand" title="Link to this heading">#</a></h1>
+<h1><strong>Ingeniería de características (HighDemand)</strong><a class="headerlink" href="#ingenieria-de-caracteristicas-highdemand" title="Link to this heading">#</a></h1>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;HighDemand&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;price&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="gridsearchcv-con-validacion-cruzada">
-<h1>GridSearchCV con validación cruzada<a class="headerlink" href="#gridsearchcv-con-validacion-cruzada" title="Link to this heading">#</a></h1>
+<h1><strong>GridSearchCV con validación cruzada</strong><a class="headerlink" href="#gridsearchcv-con-validacion-cruzada" title="Link to this heading">#</a></h1>
+<section id="regresion">
+<h2><strong>Regresión</strong><a class="headerlink" href="#regresion" title="Link to this heading">#</a></h2>
+<section id="ridge">
+<h3><strong>Ridge</strong><a class="headerlink" href="#ridge" title="Link to this heading">#</a></h3>
+</section>
+<section id="lasso">
+<h3><strong>Lasso</strong><a class="headerlink" href="#lasso" title="Link to this heading">#</a></h3>
+</section>
+</section>
+<section id="clasificacion">
+<h2><strong>Clasificación</strong><a class="headerlink" href="#clasificacion" title="Link to this heading">#</a></h2>
+</section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="evaluacion-con-metricas-y-graficas">
-<h1>Evaluación con métricas y gráficas<a class="headerlink" href="#evaluacion-con-metricas-y-graficas" title="Link to this heading">#</a></h1>
+<h1><strong>Evaluación con métricas y gráficas</strong><a class="headerlink" href="#evaluacion-con-metricas-y-graficas" title="Link to this heading">#</a></h1>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="conclusiones">
-<h1>Conclusiones<a class="headerlink" href="#conclusiones" title="Link to this heading">#</a></h1>
+<h1><strong>Conclusiones</strong><a class="headerlink" href="#conclusiones" title="Link to this heading">#</a></h1>
 </section>
 
     <script type="text/x-thebe-config">
@@ -869,13 +1836,29 @@ col: state uniques:
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#"><strong>Desarrollo</strong></a></li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#carga-y-exploracion-de-los-datos"><strong>Carga y exploración de los datos</strong></a><ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#no-se-usa-id-url-region-url-vin-image-url-description-county-lat-log-posting-date">No se usa id, url, region_url, VIN, image_url, description, county, lat, log, posting_date</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variables-descartadas"><strong>Variables descartadas</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-de-outliers-en-variables-numericas"><strong>Análisis de outliers en variables numéricas</strong></a></li>
 </ul>
 </li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#ingenieria-de-caracteristicas-highdemand">Ingeniería de características (HighDemand)</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gridsearchcv-con-validacion-cruzada">GridSearchCV con validación cruzada</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas">Evaluación con métricas y gráficas</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones">Conclusiones</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imputacion-de-datos-faltantes"><strong>Imputación de datos faltantes</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#imputacion-de-datos-atipicos"><strong>Imputación de datos atípicos</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-posterior-al-tratamiento-de-outliers">Análisis posterior al tratamiento de outliers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#ingenieria-de-caracteristicas-highdemand"><strong>Ingeniería de características (HighDemand)</strong></a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#gridsearchcv-con-validacion-cruzada"><strong>GridSearchCV con validación cruzada</strong></a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#regresion"><strong>Regresión</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ridge"><strong>Ridge</strong></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#lasso"><strong>Lasso</strong></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clasificacion"><strong>Clasificación</strong></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas"><strong>Evaluación con métricas y gráficas</strong></a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones"><strong>Conclusiones</strong></a></li>
 </ul>
 
   </nav></div>
