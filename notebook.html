@@ -401,11 +401,27 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#lasso"><strong>Lasso</strong></a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clasificacion"><strong>Clasificación</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clasificacion"><strong>Clasificación</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#creacion-de-pipelines">Creación de <strong>Pipelines</strong></a></li>
 </ul>
 </li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas"><strong>Evaluación con métricas y gráficas</strong></a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones"><strong>Conclusiones</strong></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas"><strong>Evaluación con métricas y gráficas</strong></a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><strong>Clasificación</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-del-modelo-de-clasificacion">Análisis del Modelo de Clasificación</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#matriz-de-confusion">Matriz de Confusión</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#curva-roc-y-auc">Curva ROC y AUC</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones"><strong>Conclusiones</strong></a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modelo-de-clasificacion">Modelo de <strong>Clasificación</strong></a></li>
+</ul>
+</li>
 </ul>
 
             </nav>
@@ -430,8 +446,15 @@ document.write(`
 <span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pandas.api.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_integer_dtype</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrdinalEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span><span class="p">,</span> <span class="n">OrdinalEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">,</span> <span class="n">OneHotEncoder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">precision_score</span><span class="p">,</span> <span class="n">recall_score</span><span class="p">,</span> <span class="n">f1_score</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">ConfusionMatrixDisplay</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">roc_curve</span><span class="p">,</span> <span class="n">roc_auc_score</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -450,7 +473,8 @@ document.write(`
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Path to dataset files: C:\Users\sebas\.cache\kagglehub\datasets\austinreese\craigslist-carstrucks-data\versions\10
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Warning: Looks like you&#39;re using an outdated `kagglehub` version (installed: 0.3.12), please consider upgrading to the latest version (0.3.13).
+Path to dataset files: C:\Users\sebas\.cache\kagglehub\datasets\austinreese\craigslist-carstrucks-data\versions\10
 </pre></div>
 </div>
 </div>
@@ -966,8 +990,8 @@ memory usage: 70.0 MB
     <span class="n">objetivos</span><span class="p">,</span>
     <span class="n">predictores</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-    <span class="n">n_jobs</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>                 
-    <span class="n">block_size</span><span class="o">=</span><span class="mi">100000</span>         
+    <span class="n">n_jobs</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+    <span class="n">block_size</span><span class="o">=</span><span class="mi">100000</span>
 <span class="p">):</span>
     <span class="k">if</span> <span class="n">predictores</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">candidatos</span> <span class="o">=</span> <span class="p">[</span>
@@ -1380,7 +1404,8 @@ Acción: Winsorización aplicada.
 <section id="analisis-posterior-al-tratamiento-de-outliers">
 <h3>Análisis posterior al tratamiento de outliers<a class="headerlink" href="#analisis-posterior-al-tratamiento-de-outliers" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">price</span></code>: distribución acotada a valores plausibles de mercado (~5,000–30,000 USD). Se eliminó la influencia de valores extremos; quedan pocos casos altos (~60,000 USD).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">price</span></code>: distribución acotada a valores plausibles de mercado (5,000–30,000 USD). Se eliminó la influencia de valores extremos; quedan pocos casos altos (~
+60,000 USD).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">year</span></code>: concentración entre 2005 y 2020, con mediana alrededor de 2013–2015. Los años fuera de ese rango ya no condicionan la escala.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">odometer</span></code>: rango operativo entre 0 y 250,000 km; mediana cercana a 90,000 km. Persisten algunos valores altos, pero dentro de límites razonables.</p></li>
 </ul>
@@ -1770,13 +1795,219 @@ state: 51
 </section>
 <section id="clasificacion">
 <h2><strong>Clasificación</strong><a class="headerlink" href="#clasificacion" title="Link to this heading">#</a></h2>
+<section id="creacion-de-pipelines">
+<h3>Creación de <strong>Pipelines</strong><a class="headerlink" href="#creacion-de-pipelines" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Definir X y y</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;HighDemand&quot;</span><span class="p">,</span> <span class="s2">&quot;price&quot;</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">&quot;HighDemand&quot;</span><span class="p">]</span>
+
+<span class="c1"># 2. Split estratificado</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+
+
+<span class="n">numeric_features</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;int64&quot;</span><span class="p">,</span> <span class="s2">&quot;float64&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">columns</span>
+<span class="n">categorical_features</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;object&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">columns</span>
+
+<span class="n">preprocessor</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">(</span>
+    <span class="n">transformers</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s2">&quot;num&quot;</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">numeric_features</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">&quot;cat&quot;</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">),</span> <span class="n">categorical_features</span><span class="p">)</span>
+    <span class="p">]</span>
+<span class="p">)</span>
+
+
+<span class="c1"># Definimos los valores de C</span>
+<span class="n">C_values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">]</span>
+
+<span class="c1"># Se guardan los resultados en una lista</span>
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">C_values</span><span class="p">:</span>
+    <span class="c1"># Definir pipeline con el valor de C</span>
+    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span><span class="n">steps</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s2">&quot;preprocessor&quot;</span><span class="p">,</span> <span class="n">preprocessor</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">&quot;classifier&quot;</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="n">penalty</span><span class="o">=</span><span class="s2">&quot;l2&quot;</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">))</span>
+    <span class="p">])</span>
+
+    <span class="c1"># Entrenar</span>
+    <span class="n">pipeline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+    <span class="c1"># Predecir</span>
+    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+
+    <span class="c1"># Calcular métricas</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+    <span class="n">prec</span> <span class="o">=</span> <span class="n">precision_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+    <span class="n">rec</span> <span class="o">=</span> <span class="n">recall_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+    <span class="n">f1</span> <span class="o">=</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">&quot;C&quot;</span><span class="p">:</span> <span class="n">c</span><span class="p">,</span>
+        <span class="s2">&quot;accuracy&quot;</span><span class="p">:</span> <span class="n">acc</span><span class="p">,</span>
+        <span class="s2">&quot;precision&quot;</span><span class="p">:</span> <span class="n">prec</span><span class="p">,</span>
+        <span class="s2">&quot;recall&quot;</span><span class="p">:</span> <span class="n">rec</span><span class="p">,</span>
+        <span class="s2">&quot;f1&quot;</span><span class="p">:</span> <span class="n">f1</span>
+    <span class="p">})</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;C=</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> --&gt; Acc=</span><span class="si">{</span><span class="n">acc</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | Prec=</span><span class="si">{</span><span class="n">prec</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | Rec=</span><span class="si">{</span><span class="n">rec</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | F1=</span><span class="si">{</span><span class="n">f1</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Convertir resultados a DataFrame para verlo mejor</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">results_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+
+<span class="c1"># Encontrar el mejor C para cada métrica</span>
+<span class="n">best_metrics</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;accuracy&quot;</span><span class="p">,</span> <span class="s2">&quot;precision&quot;</span><span class="p">,</span> <span class="s2">&quot;recall&quot;</span><span class="p">,</span> <span class="s2">&quot;f1&quot;</span><span class="p">]:</span>
+    <span class="n">best_row</span> <span class="o">=</span> <span class="n">results_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">results_df</span><span class="p">[</span><span class="n">metric</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span>
+    <span class="n">best_metrics</span><span class="p">[</span><span class="n">metric</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">best_row</span><span class="p">[</span><span class="s2">&quot;C&quot;</span><span class="p">],</span> <span class="n">best_row</span><span class="p">[</span><span class="n">metric</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2"> Mejor C por métrica:&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">metric</span><span class="p">,</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span> <span class="ow">in</span> <span class="n">best_metrics</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">metric</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}</span><span class="s2">: C = </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">, score = </span><span class="si">{</span><span class="n">val</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>C=0.001 --&gt; Acc=0.7382 | Prec=0.7288 | Rec=0.7583 | F1=0.7433
+C=0.01 --&gt; Acc=0.7384 | Prec=0.7291 | Rec=0.7582 | F1=0.7434
+C=0.1 --&gt; Acc=0.7383 | Prec=0.7291 | Rec=0.7582 | F1=0.7433
+C=1 --&gt; Acc=0.7383 | Prec=0.7291 | Rec=0.7582 | F1=0.7433
+C=10 --&gt; Acc=0.7383 | Prec=0.7291 | Rec=0.7582 | F1=0.7433
+C=100 --&gt; Acc=0.7383 | Prec=0.7291 | Rec=0.7582 | F1=0.7433
+
+ Mejor C por métrica:
+Accuracy  : C = 0.01, score = 0.7384
+Precision : C = 0.01, score = 0.7291
+Recall    : C = 0.001, score = 0.7583
+F1        : C = 0.01, score = 0.7434
+</pre></div>
+</div>
+</div>
+</div>
+<p>Cómo es posible ver mediante el análisis anterior, el c que mejor resultados entrega en 3 de las 4 métricas es  <code class="docutils literal notranslate"><span class="pre">c=0.01</span></code>, por lo que lo usaremos cómo default para evaluar las diferentes métricas, calcular la curva ROC y el AUC</p>
+</section>
 </section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="evaluacion-con-metricas-y-graficas">
 <h1><strong>Evaluación con métricas y gráficas</strong><a class="headerlink" href="#evaluacion-con-metricas-y-graficas" title="Link to this heading">#</a></h1>
+<section id="id1">
+<h2><strong>Clasificación</strong><a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># ======================</span>
+<span class="c1"># Modelo final con C=0.01</span>
+<span class="c1"># ======================</span>
+<span class="n">best_C</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">final_model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">best_C</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">&quot;liblinear&quot;</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="c1"># Entrenar con el pipeline (se encarga de escalar y transformar)</span>
+<span class="n">final_model_pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span><span class="n">steps</span><span class="o">=</span><span class="p">[</span>
+    <span class="p">(</span><span class="s2">&quot;preprocessor&quot;</span><span class="p">,</span> <span class="n">preprocessor</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;classifier&quot;</span><span class="p">,</span> <span class="n">final_model</span><span class="p">)</span>
+<span class="p">])</span>
+
+<span class="n">final_model_pipeline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="c1"># Predicciones</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">final_model_pipeline</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+<span class="n">y_pred_proba</span> <span class="o">=</span> <span class="n">final_model_pipeline</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+
+<span class="c1"># ======================</span>
+<span class="c1"># Matriz de confusión</span>
+<span class="c1"># ======================</span>
+<span class="n">cm</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+<span class="n">disp</span> <span class="o">=</span> <span class="n">ConfusionMatrixDisplay</span><span class="p">(</span><span class="n">confusion_matrix</span><span class="o">=</span><span class="n">cm</span><span class="p">,</span> <span class="n">display_labels</span><span class="o">=</span><span class="n">final_model_pipeline</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span>
+<span class="n">disp</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">Blues</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Matriz de Confusión&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="c1"># ======================</span>
+<span class="c1"># Curva ROC y AUC</span>
+<span class="c1"># ======================</span>
+<span class="n">fpr</span><span class="p">,</span> <span class="n">tpr</span><span class="p">,</span> <span class="n">thresholds</span> <span class="o">=</span> <span class="n">roc_curve</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred_proba</span><span class="p">)</span>
+<span class="n">roc_auc</span> <span class="o">=</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred_proba</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">fpr</span><span class="p">,</span> <span class="n">tpr</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;ROC curve (AUC = </span><span class="si">{</span><span class="n">roc_auc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;gray&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;False Positive Rate&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;True Positive Rate&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Curva ROC&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower right&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;AUC del modelo con C=</span><span class="si">{</span><span class="n">best_C</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">roc_auc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8cb85f8829af1059de4ef8507dfc1a5a6cf54ba756804da566f9bbe2da683a46.png" src="_images/8cb85f8829af1059de4ef8507dfc1a5a6cf54ba756804da566f9bbe2da683a46.png" />
+<img alt="_images/ef9c6004fa72a6162fe223edf781b634c7f64d9a22afaa82a6dc9eb4fba05cd0.png" src="_images/ef9c6004fa72a6162fe223edf781b634c7f64d9a22afaa82a6dc9eb4fba05cd0.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>AUC del modelo con C=0.01: 0.803
+</pre></div>
+</div>
+</div>
+</div>
+<section id="analisis-del-modelo-de-clasificacion">
+<h3>Análisis del Modelo de Clasificación<a class="headerlink" href="#analisis-del-modelo-de-clasificacion" title="Link to this heading">#</a></h3>
+<section id="matriz-de-confusion">
+<h4>Matriz de Confusión<a class="headerlink" href="#matriz-de-confusion" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p><strong>True Positives (TP = 32,355):</strong> El modelo clasifica correctamente como <strong>alta demanda</strong> a una gran cantidad de vehículos que efectivamente están en alta demanda.</p></li>
+<li><p><strong>True Negatives (TN = 30,682):</strong> También identifica correctamente a muchos vehículos que realmente están en <strong>baja demanda</strong>.</p></li>
+<li><p><strong>False Positives (FP = 12,026):</strong> En este caso, el modelo predice que un vehículo está en alta demanda cuando en realidad no lo está.</p>
+<ul>
+<li><p>Consecuencia: Puede llevar a <strong>sobreestimar el valor o la prioridad de un vehículo</strong>, generando costos extra en inventario o estrategias de mercado equivocadas.</p></li>
+</ul>
+</li>
+<li><p><strong>False Negatives (FN ≈ 10,000):</strong> Aquí el modelo clasifica como baja demanda a un vehículo que sí tiene alta demanda.</p>
+<ul>
+<li><p>Consecuencia: Se corre el riesgo de <strong>subestimar el valor de un vehículo atractivo para el mercado</strong>, desaprovechando oportunidades de venta o subvalorando el precio.</p></li>
+</ul>
+</li>
+</ul>
+<p>En conjunto, el modelo logra un <strong>buen equilibrio entre TP y TN</strong>, pero los errores siguen siendo significativos. La importancia de reducir <strong>FP o FN</strong> depende de la estrategia de negocio:</p>
+<ul class="simple">
+<li><p>Si se quiere evitar <strong>sobreestimar vehículos poco atractivos</strong>, se debe reducir FP.</p></li>
+<li><p>Si se quiere evitar <strong>perder oportunidades de venta en vehículos demandados</strong>, se debe reducir FN.</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="curva-roc-y-auc">
+<h4>Curva ROC y AUC<a class="headerlink" href="#curva-roc-y-auc" title="Link to this heading">#</a></h4>
+<ul class="simple">
+<li><p>La <strong>curva ROC</strong> muestra que el modelo se desempeña claramente mejor que el azar.</p></li>
+<li><p>El <strong>AUC = 0.803</strong> indica que el modelo tiene una <strong>buena capacidad discriminativa</strong>:</p>
+<ul>
+<li><p>Es decir, hay un ~80% de probabilidad de que el modelo clasifique correctamente un vehículo de alta demanda frente a uno de baja demanda.</p></li>
+<li><p>Este valor se encuentra en la franja <strong>“bueno”</strong> (0.8 – 0.9).</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+</section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="conclusiones">
 <h1><strong>Conclusiones</strong><a class="headerlink" href="#conclusiones" title="Link to this heading">#</a></h1>
+<section id="modelo-de-clasificacion">
+<h2>Modelo de <strong>Clasificación</strong><a class="headerlink" href="#modelo-de-clasificacion" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>El modelo ya es <strong>útil y con buen desempeño</strong> para distinguir entre vehículos de alta y baja demanda.</p></li>
+<li><p>Sin embargo, los <strong>errores no son despreciables</strong>: alrededor de <strong>10,000 falsos negativos</strong> y <strong>12,000 falsos positivos</strong>.</p></li>
+<li><p>Dependiendo de la prioridad del negocio, será necesario ajustar:</p>
+<ul>
+<li><p><strong>El umbral de decisión</strong> para favorecer una menor tasa de FP o FN.</p></li>
+<li><p><strong>La ingeniería de características</strong> o <strong>el algoritmo</strong> para optimizar aún más el desempeño.</p></li>
+</ul>
+</li>
+<li><p>En general, el modelo es <strong>bueno para una primera versión</strong>, pero tiene margen de mejora si se busca mayor precisión en la estrategia comercial.</p></li>
+</ul>
+</section>
 </section>
 
     <script type="text/x-thebe-config">
@@ -1854,11 +2085,27 @@ state: 51
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#lasso"><strong>Lasso</strong></a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clasificacion"><strong>Clasificación</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clasificacion"><strong>Clasificación</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#creacion-de-pipelines">Creación de <strong>Pipelines</strong></a></li>
 </ul>
 </li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas"><strong>Evaluación con métricas y gráficas</strong></a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones"><strong>Conclusiones</strong></a></li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluacion-con-metricas-y-graficas"><strong>Evaluación con métricas y gráficas</strong></a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1"><strong>Clasificación</strong></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#analisis-del-modelo-de-clasificacion">Análisis del Modelo de Clasificación</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#matriz-de-confusion">Matriz de Confusión</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#curva-roc-y-auc">Curva ROC y AUC</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusiones"><strong>Conclusiones</strong></a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modelo-de-clasificacion">Modelo de <strong>Clasificación</strong></a></li>
+</ul>
+</li>
 </ul>
 
   </nav></div>
